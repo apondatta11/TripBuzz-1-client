@@ -1,2 +1,58 @@
 @import "tailwindcss";
-@plugin "daisyui";
+
+/* @plugin "daisyui"; */
+@plugin "daisyui" {
+    themes: light --default, dark --prefersdark;
+}
+
+/* 
+@plugin "daisyui/theme" {
+    name: "light";
+    default: true;
+    --color-background: white;
+    --color-primary: #D4D4D4;
+    --color-secondary: #B3B3B3;
+    --color-accent: #2B2B2B;
+}
+
+@plugin "daisyui/theme" {
+    name: "dark";
+    default: true;
+    --color-background: #2B2B2B;
+    --color-primary: #B3B3B3;
+    --color-secondary: #D4D4D4;
+    --color-accent: white;
+} */
+@plugin "daisyui/theme" {
+    name: "light";
+    default: true;
+    /* beach,summer */
+    /* --color-background: #F8F9FA; */
+    --color-neutral: #FFF5D7;
+    --color-primary: #00BFA6;
+    --color-secondary: #FFD166;
+    --color-accent: #EF476F;
+    --color-text: #212529;
+    /* modern */
+    /* --color-background: #F5F7FA;
+    --color-primary: #2F80ED;
+    --color-secondary: #56CC9D;
+    --color-accent: #FF6B6B;
+    --color-text: #2D2D2D; */
+}
+
+@plugin "daisyui/theme" {
+    name: "dark";
+    /* beach,summer */
+    --color-background: #121212;
+    --color-primary: #26D3B0;
+    --color-secondary: #FFC107;
+    --color-accent: #FF6B81;
+    --color-text: #EEEEEE;
+    /* modern */
+    /* --color-background: #0F172A;
+    --color-primary: #4098E6;
+    --color-secondary: #64D9B9;
+    --color-accent: #FF8787;
+    --color-text: #F8FAFC; */
+}

@@ -7,6 +7,13 @@ import AuthLayout from "../layouts/AuthLayout";
 import Login from "../pages/Login";
 import Register from "../pages/Register";
 import ForgotPassword from "../pages/ForgotPassword";
+import ErrorPage from "../pages/ErrorPage";
+import AddPackages from "../pages/AddPackages";
+import PrivateRoute from "../routes/PrivateRoute"
+import AllPackages from "../pages/AllPackages";
+import Details from "../pages/Details";
+import BookNow from "../pages/BookNow";
+import MyBookings from "../pages/MyBookings";
 
 export const router = createBrowserRouter([
 {
@@ -17,6 +24,33 @@ export const router = createBrowserRouter([
             index: true,
             Component: HomeLayout,
         },
+        {
+            path: "/addpackages",
+            element: <PrivateRoute>
+                <AddPackages></AddPackages>
+            </PrivateRoute>,
+        },
+        {
+            path: '/allpackages',
+            element: 
+                <AllPackages></AllPackages>,
+        },
+        {
+            path: '/packages/:id',
+            element: <PrivateRoute>
+                <Details></Details>
+            </PrivateRoute>,
+        },
+        {
+            path:'/mybookings',
+            element:<PrivateRoute><MyBookings></MyBookings></PrivateRoute>
+        },
+        {
+            path: '/bookings/:id',
+            element: <PrivateRoute>
+                <BookNow></BookNow>
+            </PrivateRoute>
+        }
     ],
 },
 {
