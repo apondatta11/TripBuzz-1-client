@@ -3,14 +3,12 @@ import {
     ScrollRestoration,
 } from 'react-router';
 import { ToastContainer } from 'react-toastify';
-// import RouteChangeLoader from '../utilities/RouteChangeLoader';
 import Navbar from './Navbar';
 import Footer from './Footer';
 
 const Root = () => {
     return (
-        <div className="min-h-screen  bg-neutral">
-            {/* <RouteChangeLoader /> */}
+        <div className="min-h-screen  bg-background">
             <ScrollRestoration></ScrollRestoration>
             <Navbar></Navbar>
             <Outlet />

@@ -1,5 +1,4 @@
 import { toast, Bounce } from 'react-toastify';
-
 export const showErrorToast =(message )=> {
     toast.error(message, {
         position: "top-right",

@@ -1,5 +1,5 @@
 export const packagesCreatedByPromise=(email,accessToken)=>{
-    return fetch(`http://localhost:3000/packages?email=${email}`, {
+    return fetch(`https://assignment-11-server-seven-hazel.vercel.app/packages?email=${email}`, {
         headers: {
             'Authorization': `Bearer ${accessToken}`
         }

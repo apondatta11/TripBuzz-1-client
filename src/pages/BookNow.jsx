@@ -1,14 +1,18 @@
-import React, { useEffect, useState } from 'react';
-import { useParams } from 'react-router';
-import useAuth from '../hooks/useAuth';
-import axios from 'axios';
+import { useParams, useNavigate } from 'react-router';
+import { useEffect, useState } from 'react';
+import useAxiosSecure from '@/Hooks/useAxiosSecure';
+import useAuth from '@/Hooks/useAuth';
 import Swal from 'sweetalert2';
+import { Button } from '@/components/ui/button';
+import Loading, { BookingLoading } from '@/Components/Loading/Loading';
 
 const BookNow = () => {
     const { id } = useParams();
-    // console.log(typeof tour_id);
+    const [packageData, setPackageData] = useState(null);
+    const [specialNote, setSpecialNote] = useState('');
     const { user } = useAuth();
-    // console.log(tour_id, user)
+    const axiosSecure = useAxiosSecure();
+    const navigate = useNavigate();
 
     const [date, setDate] = useState('');
     useEffect(() => {
@@ -17,146 +21,162 @@ const BookNow = () => {
         setDate(today);
     }, []);
 
-    const [listing, setListing] = useState(null);
-    
     useEffect(() => {
-        fetch(`http://localhost:3000/packages/${id}`)
-        .then((res) => res.json())
-        .then((data) => {
-            setListing(data);
-        });
-    }, [id]);
+        axiosSecure.get(`/packages/${id}`)
+            .then(res => setPackageData(res.data))
+            .catch(err => console.error(err));
+    }, [axiosSecure, id]);
 
-    console.log(listing);
-    
-    if (!listing) return (<div className="flex justify-center items-center h-screen">
-        <span className="loading loading-ring loading-lg text-accent"></span>
-    </div>)
-    const {  tourName, price  } = listing;
-
-
-    const handleSubmit = e => {
-        e.preventDefault();
-        const form = e.target;
-        const specialNote = form.specialNote.value;
-        // const tourName = tourName;
-        // const buyerName = form.buyerName.value;
-        // const buyerEmail = form.buyerEmail.value;
-        const booking = {
-            tour_id: id,
-            buyer_email: user?.email,
-            buyer_name: user?.displayName,
-            tour_name: tourName,
+    const handleBooking = () => {
+        const bookingInfo = {
+            packageId: id,
+            tourName: packageData.tourName,
+            price: packageData.price,
+            userEmail: user.email,
+            userName: user.displayName,
+            userImage: user.photoURL,
+            specialNote,
+            status: 'pending',
+            payment_status: 'pending',
             bookingDate: date,
-            notes: specialNote,
         };
 
-        console.log(booking);
-            axios.post('http://localhost:3000/bookings', booking)
+        axiosSecure.post('/bookings', bookingInfo)
             .then(res => {
-                console.log(res.data)
-                if(res.data.insertedId){
-                    Swal.fire({
-                        position: "top-end",
-                        icon: "success",
-                        title: "Your application has been submitted",
-                        showConfirmButton: false,
-                        timer: 1500
-                      });
+                console.log(res.data);
+                if (res.data.insertedId) {
+                    return axiosSecure.patch(`/packages/${id}/increment-booking`);
                 }
+                throw new Error('Failed to create booking');
             })
-            .catch(error => {
-                console.log(error)
+            .then(incrementRes => {
+                console.log('Booking count incremented:', incrementRes.data);
+
+                Swal.fire({
+                    title: 'Booking Confirmed!',
+                    text: 'Your booking has been successfully created.',
+                    icon: 'success',
+                    showConfirmButton: true,
+                    confirmButtonText: 'Go to My Bookings',
+                    timer: 3000,
+                    timerProgressBar: true,
+                    didOpen: () => {
+                        Swal.showLoading();
+                    }
+                }).then((result) => {
+                    navigate('/mybookings');
+                });
+
+                // Auto-redirect after 3 seconds
+                setTimeout(() => {
+                    navigate('/mybookings');
+                }, 3000);
             })
-    }
+            .catch(err => {
+                console.log(err);
+                Swal.fire({
+                    title: 'Error!',
+                    text: 'Failed to create booking. Please try again.',
+                    icon: 'error',
+                    confirmButtonText: 'OK'
+                });
+            });
+    };
+
+    if (!packageData) return <BookingLoading></BookingLoading>
+    
+    const { tourName, price } = packageData;
 
     return (
-        <div className="w-[90vw] max-w-4xl mx-auto p-8 bg-base-200 rounded-2xl shadow-lg">
-            <h2 className="text-2xl font-bold mb-6 text-center text-accent">Book This Tour</h2>
-            <form onSubmit={handleSubmit} className="grid grid-cols-2 gap-6">
+        <div className="w-[90vw] max-w-4xl mx-auto p-8 bg-card rounded-2xl shadow-lg mt-20 border border-border">
+            <h2 className="text-2xl font-bold mb-6 text-center text-accent">Confirm Your Booking</h2>
 
+            <div className="grid grid-cols-2 gap-6">
                 {/* Tour Name */}
                 <div>
-                    <label className="label">
-                        <span className="label-text">Tour Package Name</span>
+                    <label className="block mb-2 text-sm font-medium text-muted-foreground">
+                        Tour Package Name
                     </label>
                     <input
                         type="text"
                         defaultValue={tourName}
                         readOnly
-                        className="input input-bordered w-full bg-gray-100"
+                        className="w-full p-3 rounded-lg border border-input bg-input text-foreground"
                     />
                 </div>
 
                 {/* Price */}
                 <div>
-                    <label className="label">
-                        <span className="label-text">Price (BDT)</span>
+                    <label className="block mb-2 text-sm font-medium text-muted-foreground">
+                        Price (BDT)
                     </label>
                     <input
                         type="text"
                         defaultValue={price}
                         readOnly
-                        className="input input-bordered w-full bg-gray-100"
+                        className="w-full p-3 rounded-lg border border-input bg-input text-foreground"
                     />
                 </div>
 
                 {/* Buyer Name */}
                 <div>
-                    <label className="label">
-                        <span className="label-text">Buyer Name</span>
+                    <label className="block mb-2 text-sm font-medium text-muted-foreground">
+                        Buyer Name
                     </label>
                     <input
                         type="text"
                         defaultValue={user?.displayName}
                         readOnly
-                        className="input input-bordered w-full bg-gray-100"
+                        className="w-full p-3 rounded-lg border border-input bg-input text-foreground"
                     />
                 </div>
 
                 {/* Buyer Email */}
                 <div>
-                    <label className="label">
-                        <span className="label-text">Buyer Email</span>
+                    <label className="block mb-2 text-sm font-medium text-muted-foreground">
+                        Buyer Email
                     </label>
                     <input
                         type="email"
                         defaultValue={user?.email}
                         readOnly
-                        className="input input-bordered w-full bg-gray-100"
+                        className="w-full p-3 rounded-lg border border-input bg-input text-foreground"
                     />
                 </div>
 
                 {/* Booking Date */}
                 <div>
-                    <label className="label">
-                        <span className="label-text">Booking Date</span>
+                    <label className="block mb-2 text-sm font-medium text-muted-foreground">
+                        Booking Date
                     </label>
                     <input
                         type="date"
                         value={date}
                         readOnly
-                        className="input input-bordered w-full bg-gray-100"
+                        className="w-full p-3 rounded-lg border border-input bg-input text-foreground"
                     />
                 </div>
 
-                {/* Special Note */}
-                <div className="col-span-2">
-                    <label className="label">
-                        <span className="label-text">Special Note (optional)</span>
+                {/* Special Notes */}
+                <div className='col-span-2'>
+                    <label className="block mb-3 text-sm font-medium text-muted-foreground">
+                        Special Notes
                     </label>
                     <textarea
-                        name="specialNote"
-                        className="textarea textarea-bordered w-full"
+                        className="w-full p-3 rounded-2xl border border-input bg-input text-foreground text-lg"
                         rows="4"
-                        placeholder="Any preferences or instructions?"
+                        value={specialNote}
+                        onChange={(e) => setSpecialNote(e.target.value)}
+                        placeholder="Anything we should know?"
                     ></textarea>
                 </div>
 
                 <div className="col-span-2 text-center">
-                    <button className="btn btn-accent w-1/2 mt-4">Confirm Booking</button>
+                    <Button className="mt-4 w-full" onClick={handleBooking}>
+                        Confirm Booking
+                    </Button>
                 </div>
-            </form>
+            </div>
         </div>
     );
 };
